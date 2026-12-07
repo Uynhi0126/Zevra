@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="zevra_primary">#6C4BEF</color>
+    <color name="zevra_primary_dark">#4F2EC9</color>
+    <color name="zevra_primary_light">#8B6FF7</color>
+    <color name="zevra_lavender_bg">#F3EEFF</color>
+    <color name="zevra_white">#FFFFFF</color>
+    <color name="zevra_text_main">#18162B</color>
+    <color name="zevra_text_secondary">#77748B</color>
+    <color name="zevra_success">#16A34A</color>
+    <color name="zevra_warning">#F59E0B</color>
+    <color name="zevra_error">#DC2626</color>
+</resources>

@@ -1,0 +1,38 @@
+# Gradle & Kotlin
+.gradle/
+.kotlin/
+build/
+app/build/
+server/build/
+portal/node_modules/
+portal/dist/
+portal/coverage/
+portal/*.tsbuildinfo
+
+# Local & IDE
+local.properties
+*.iml
+.idea/caches/
+.idea/workspace.xml
+.idea/shelf/
+
+# Migration backup
+_migration_backup/
+
+# Server runtime data & uploads
+server/data/*.db*
+server/uploads/
+*.db
+*.db-wal
+*.db-shm
+
+# Local environment and signing secrets
+.env
+.env.*
+!.env.example
+secrets.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.key
