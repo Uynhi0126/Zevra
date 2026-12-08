@@ -31,7 +31,7 @@ Backend MVP đã triển khai các nhóm chức năng:
 
 ### Web
 
-Portal React/TypeScript cho Admin/Provider/Staff đã triển khai tại `zevra_android/portal/`, nối API thật, xác minh vai trò qua `/auth/me`, token lưu trong `sessionStorage`, không dùng mock/`localStorage` cho dữ liệu chạy ứng dụng. Staff xem lịch của mình và hoàn thành booking đủ điều kiện tại `/staff`. Portal chạy cổng 5173 với Vite proxy `/api`; backend cần cấu hình `ZEVRA_CORS_ALLOWED_ORIGINS` gồm origin portal khi gọi khác origin. DB dự án hiện có business `ZEVRA Beauty Demo` được duyệt, 3 dịch vụ demo và 3 Staff demo để trình diễn; đây không phải đối tác thật. Seed 16 địa điểm OpenStreetMap thật ở trạng thái APPROVED/active/demo, mặc định tắt và chỉ bật bằng `ZEVRA_SEED_OSM_DEMO_ENABLED=true`; các địa điểm OSM mới hiển thị trên marketplace, chưa đủ dữ liệu để đặt lịch/bàn.
+Portal React/TypeScript cho Admin/Provider/Staff đã triển khai tại `portal/`, nối API thật, xác minh vai trò qua `/auth/me`, token lưu trong `sessionStorage`, không dùng mock/`localStorage` cho dữ liệu chạy ứng dụng. Staff xem lịch của mình và hoàn thành booking đủ điều kiện tại `/staff`. Portal chạy cổng 5173 với Vite proxy `/api`; backend cần cấu hình `ZEVRA_CORS_ALLOWED_ORIGINS` gồm origin portal khi gọi khác origin. DB dự án hiện có business `ZEVRA Beauty Demo` được duyệt, 3 dịch vụ demo và 3 Staff demo để trình diễn; đây không phải đối tác thật. Seed 16 địa điểm OpenStreetMap thật ở trạng thái APPROVED/active/demo, mặc định tắt và chỉ bật bằng `ZEVRA_SEED_OSM_DEMO_ENABLED=true`; các địa điểm OSM mới hiển thị trên marketplace, chưa đủ dữ liệu để đặt lịch/bàn.
 
 ## Công nghệ
 
@@ -51,29 +51,28 @@ Flyway quản lý migration cơ sở dữ liệu; migration đã phát hành kh�
 ```text
 Zevra/
 ├── README.md
-└── zevra_android/
-    ├── settings.gradle.kts
+├── settings.gradle.kts
+├── build.gradle.kts
+├── gradlew.bat
+├── app/
+│   ├── build.gradle.kts
+│   └── src/
+│       ├── main/
+│       ├── debug/
+│       └── test/
+├── portal/
+│   ├── package.json
+│   ├── vite.config.ts
+│   └── src/
+└── server/
     ├── build.gradle.kts
-    ├── gradlew.bat
-    ├── app/
-    │   ├── build.gradle.kts
-    │   └── src/
-    │       ├── main/
-    │       ├── debug/
-    │       └── test/
-    ├── portal/
-    │   ├── package.json
-    │   ├── vite.config.ts
-    │   └── src/
-    └── server/
-        ├── build.gradle.kts
-        ├── data/
-        └── src/
-            ├── main/
-            └── test/
+    ├── data/
+    └── src/
+        ├── main/
+        └── test/
 ```
 
-`settings.gradle.kts` ở thư mục `zevra_android/` cần khai báo cả hai module:
+`settings.gradle.kts` ở thư mục gốc `Zevra/` khai báo cả hai module:
 
 ```kotlin
 include(":app", ":server")
@@ -84,22 +83,20 @@ include(":app", ":server")
 - Windows với Windows PowerShell 5.1 hoặc PowerShell mới hơn.
 - **JDK 21** để chạy Gradle daemon (mã nguồn backend và Android biên dịch với Java/Kotlin target 17).
 - **Android Studio** và **Android SDK 35** (kèm Android SDK Platform-Tools `adb`) để chạy ứng dụng Android.
-- **Node.js 20+** và **npm** để chạy Web Portal (`zevra_android/portal/`).
+- **Node.js 20+** và **npm** để chạy Web Portal (`portal/`).
 - Gradle Wrapper đi kèm dự án; không cần cài Gradle riêng.
 
 ## Hướng dẫn khởi chạy
 
 Khởi chạy theo thứ tự: **1. Backend → 2. Web Portal (tùy chọn) → 3. Ứng dụng Android**.
 
-Tất cả các lệnh PowerShell dưới đây giả định đang mở tại thư mục gốc của dự án (nơi chứa file `README.md`) và tương thích Windows PowerShell 5.1.
+Tất cả các lệnh PowerShell dưới đây giả định đang mở tại thư mục gốc của dự án `Zevra/` (nơi chứa `README.md` và `gradlew.bat`) và tương thích Windows PowerShell 5.1.
 
 ### 1. Chạy Backend (Spring Boot)
 
-Mở một cửa sổ PowerShell, sinh `ZEVRA_JWT_SECRET` cho phiên làm việc hiện tại và khởi động server:
+Mở một cửa sổ PowerShell tại thư mục gốc `Zevra/`, sinh `ZEVRA_JWT_SECRET` cho phiên làm việc hiện tại và khởi động server:
 
 ```powershell
-Set-Location -LiteralPath '.\zevra_android'
-
 $bytes = New-Object byte[] 48
 $rng = New-Object Security.Cryptography.RNGCryptoServiceProvider
 $rng.GetBytes($bytes)
@@ -145,10 +142,10 @@ Admin khởi tạo chỉ được tạo khi hệ thống chưa có tài khoản 
 
 ### 2. Chạy Web Portal (Admin / Provider / Staff)
 
-Mở một cửa sổ PowerShell mới, cài dependencies (chỉ cần chạy lần đầu hoặc khi `package-lock.json` thay đổi) và khởi động Vite dev server:
+Mở một cửa sổ PowerShell mới tại thư mục gốc `Zevra/`, cài dependencies (chỉ cần chạy lần đầu hoặc khi `package-lock.json` thay đổi) và khởi động Vite dev server:
 
 ```powershell
-Set-Location -LiteralPath '.\zevra_android\portal'
+Set-Location -LiteralPath '.\portal'
 npm.cmd ci
 npm.cmd run dev -- --host 127.0.0.1
 ```
@@ -159,7 +156,7 @@ Truy cập Portal trên trình duyệt tại:
 http://127.0.0.1:5173/
 ```
 
-Mặc định `vite.config.ts` đã cấu hình proxy `/api` về `http://127.0.0.1:8080` (có thể tùy chỉnh bằng file `.env` theo mẫu `zevra_android/portal/.env.example`).
+Mặc định `vite.config.ts` đã cấu hình proxy `/api` về `http://127.0.0.1:8080` (có thể tùy chỉnh bằng file `.env` theo mẫu `portal/.env.example`).
 
 ### 3. Chạy ứng dụng Android
 
@@ -167,14 +164,13 @@ Mặc định `vite.config.ts` đã cấu hình proxy `/api` về `http://127.0.
 
 #### Cách A — Chạy trên Android Studio Emulator (AVD)
 
-1. Mở thư mục `zevra_android/` bằng Android Studio và chờ Gradle đồng bộ.
+1. Mở thư mục gốc `Zevra/` bằng Android Studio và chờ Gradle đồng bộ.
 2. Chọn Android Emulator (ví dụ `Pixel_6_Pro`) và bấm **Run** module `app`.
 3. Bản debug mặc định gọi `http://10.0.2.2:8080/`, tự động định tuyến về `127.0.0.1:8080` của máy host trên AVD.
 
-Build APK debug bằng dòng lệnh:
+Build APK debug bằng dòng lệnh từ thư mục gốc `Zevra/`:
 
 ```powershell
-Set-Location -LiteralPath '.\zevra_android'
 .\gradlew.bat :app:assembleDebug
 ```
 
@@ -182,7 +178,7 @@ Set-Location -LiteralPath '.\zevra_android'
 
 Các trình giả lập bên thứ ba (như LDPlayer) hoặc điện thoại thật cắm cáp USB thường **không** định tuyến `10.0.2.2` về `127.0.0.1` của Windows. Cách ổn định nhất (không phụ thuộc Windows Firewall và không cần sửa code):
 
-1. Mở cửa sổ PowerShell mới và chuyển tiếp cổng `8080` qua `adb reverse`:
+1. Mở cửa sổ PowerShell mới tại thư mục gốc `Zevra/` và chuyển tiếp cổng `8080` qua `adb reverse`:
 
 ```powershell
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:8080 tcp:8080
@@ -191,7 +187,6 @@ Các trình giả lập bên thứ ba (như LDPlayer) hoặc điện thoại th�
 2. Cài bản debug trỏ về `http://127.0.0.1:8080/` (địa chỉ `127.0.0.1` đã được cho phép sẵn trong `app/src/debug/res/xml/network_security_config.xml`):
 
 ```powershell
-Set-Location -LiteralPath '.\zevra_android'
 .\gradlew.bat :app:installDebug '-PzevraApiBaseUrl=http://127.0.0.1:8080/'
 ```
 
@@ -211,10 +206,9 @@ Dự án hiện có **85 test tự động** theo báo cáo kiểm chứng local
 - Android: 49 test.
 - Portal: 12 test.
 
-Chạy toàn bộ test Backend & Android từ thư mục `zevra_android/`:
+Chạy toàn bộ test Backend & Android từ thư mục gốc `Zevra/`:
 
 ```powershell
-Set-Location -LiteralPath '.\zevra_android'
 .\gradlew.bat :server:test :app:testDebugUnitTest
 ```
 
@@ -227,10 +221,10 @@ Chạy riêng từng phần:
 .\gradlew.bat :app:assembleDebug
 ```
 
-Kiểm thử & build Portal từ thư mục `zevra_android/portal/`:
+Kiểm thử & build Portal từ thư mục `portal/`:
 
 ```powershell
-Set-Location -LiteralPath '.\zevra_android\portal'
+Set-Location -LiteralPath '.\portal'
 npm.cmd ci
 npm.cmd test
 npm.cmd run lint
